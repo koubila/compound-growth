@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur d'intérêt composé</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=zodiak@400,700&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #edeae5; --color-border: #d4d1ca; --color-divider: #dcd9d5;
+      --color-text: #28251d; --color-text-muted: #6f6d68; --color-text-faint: #9b9994; --color-text-inverse: #f9f8f4;
+      --color-primary: #01696f; --color-primary-hover: #0c4e54; --color-primary-highlight: #dfeceb; --color-success: #437a22; --color-warning: #964219; --color-purple: #7a39bb;
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(40,37,29,0.06); --shadow-md: 0 6px 18px rgba(40,37,29,0.08); --shadow-lg: 0 16px 40px rgba(40,37,29,0.12);
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --font-display: 'Zodiak', Georgia, serif;
+      --font-body: 'Satoshi', Inter, sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #262421; --color-border: #393836; --color-divider: #2e2d2a;
+      --color-text: #e2e0dc; --color-text-muted: #aaa7a1; --color-text-faint: #77746f; --color-text-inverse: #141311;
+      --color-primary: #4f98a3; --color-primary-hover: #66adb8; --color-primary-highlight: #243234; --color-success: #7eb05e; --color-warning: #d58b62; --color-purple: #b688e7;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.22); --shadow-md: 0 8px 22px rgba(0,0,0,0.28); --shadow-lg: 0 16px 40px rgba(0,0,0,0.38);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; font-family: var(--font-body); font-size: var(--text-base); line-height: 1.6; color: var(--color-text);
+      background: radial-gradient(circle at top left, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 32%), linear-gradient(180deg, var(--color-bg), var(--color-surface));
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+    .skip-link { position: absolute; left: var(--space-4); top: -3rem; background: var(--color-primary); color: var(--color-text-inverse); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); z-index: 10; }
+    .skip-link:focus { top: var(--space-4); }
+    .page { width: min(1200px, calc(100% - 2rem)); margin: 0 auto; padding: var(--space-6) 0 var(--space-12); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-8); padding: var(--space-4) 0; }
+    .brand { display: flex; align-items: center; gap: var(--space-3); }
+    .brand-mark { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 60%, white)); display: grid; place-items: center; color: white; box-shadow: var(--shadow-sm); }
+    .brand-mark svg { width: 1.5rem; height: 1.5rem; }
+    .brand-text strong { display: block; font-size: var(--text-sm); letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand-text span { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .theme-toggle { min-width: 44px; min-height: 44px; border-radius: var(--radius-full); border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); display: inline-grid; place-items: center; box-shadow: var(--shadow-sm); }
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-8); align-items: start; }
+    .hero-copy { padding: var(--space-8); background: color-mix(in srgb, var(--color-surface) 88%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); backdrop-filter: blur(10px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-full); background: var(--color-primary-highlight); color: var(--color-primary); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+    h1 { margin: var(--space-4) 0; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.05; }
+    .lead { color: var(--color-text-muted); max-width: 58ch; }
+    .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-top: var(--space-6); }
+    .mini-card { padding: var(--space-4); background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+    .mini-card span { display: block; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-faint); }
+    .mini-card strong { display: block; margin-top: var(--space-2); font-size: var(--text-lg); }
+    .calculator { background: color-mix(in srgb, var(--color-surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent); border-radius: calc(var(--radius-xl) + 0.25rem); box-shadow: var(--shadow-lg); overflow: hidden; }
+    .calculator-head, .panel-head, .table-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5); border-bottom: 1px solid var(--color-divider); }
+    .calculator-head h2, .panel-head h2, .table-head h2 { margin: 0; font-size: var(--text-lg); }
+    .subtle { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); padding: var(--space-5); }
+    .field { display: grid; gap: var(--space-2); }
+    .field label { font-size: var(--text-sm); font-weight: 700; }
+    .field input, .field select { min-height: 48px; width: 100%; padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); }
+    .field.full { grid-column: 1 / -1; }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: 0 var(--space-5) var(--space-5); }
+    .btn { min-height: 48px; padding: 0 var(--space-5); border-radius: var(--radius-md); border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); transition: transform var(--transition), background var(--transition), border-color var(--transition), color var(--transition); }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary { background: var(--color-surface-2); border-color: var(--color-border); color: var(--color-text); }
+    .stats { margin-top: var(--space-8); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+    .stat { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+    .stat span { display: block; font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-faint); }
+    .stat strong { display: block; margin-top: var(--space-2); font-size: var(--text-xl); line-height: 1.1; }
+    .stat small { display: block; margin-top: var(--space-2); color: var(--color-text-muted); }
+    .grid-2 { margin-top: var(--space-8); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+    .panel, .table-wrap { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .panel-body { padding: var(--space-5); }
+    .bar-stack { display: flex; height: 14px; border-radius: var(--radius-full); overflow: hidden; background: var(--color-surface-offset); margin-bottom: var(--space-4); }
+    .bar-principal { background: var(--color-warning); }
+    .bar-contrib { background: var(--color-primary); }
+    .bar-interest { background: var(--color-success); }
+    .legend, .multi-legend { display: grid; gap: var(--space-2); font-size: var(--text-sm); }
+    .legend-item, .multi-legend-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+    .legend-label { display: inline-flex; align-items: center; gap: var(--space-2); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .line-chart, .multi-line-chart { position: relative; height: 300px; display: block; }
+    .line-chart svg, .multi-line-chart svg { width: 100%; height: 100%; overflow: visible; }
+    .monthly-full { margin-top: var(--space-8); }
+    .chart-meta { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm); }
+    .table-scroll { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th, td { padding: var(--space-3) var(--space-4); text-align: right; border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { position: sticky; top: 0; background: var(--color-surface-2); z-index: 1; font-size: var(--text-sm); }
+    tbody tr:hover { background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface)); }
+    .footnote { margin-top: var(--space-6); color: var(--color-text-muted); font-size: var(--text-sm); }
+    @media (max-width: 980px) {
+      .hero, .grid-2 { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .mini-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 1rem, 1200px); }
+      .topbar { align-items: flex-start; }
+      .form-grid, .stats { grid-template-columns: 1fr; }
+      .calculator-head, .panel-head, .table-head { flex-direction: column; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Aller au contenu</a>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand" aria-label="Calculateur composé">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16.5 10 11l3 3 6-7" /><path d="M17 7h2v2" /><path d="M4 20h16" /></svg>
+        </div>
+        <div class="brand-text">
+          <strong>Compound Growth</strong>
+          <span>Simulateur d'intérêt composé multidevise</span>
+        </div>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Basculer le thème"></button>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-copy">
+          <div class="eyebrow">projection financière</div>
+          <h1 id="title">Calculateur d'intérêt composé complet avec détail annuel, lecture mensuelle et choix de devise.</h1>
+          <p class="lead">La page calcule la valeur future d'un capital initial, applique des versements récurrents, gère plusieurs fréquences de composition et affiche deux visualisations distinctes : une progression annuelle et une progression mensuelle séparant versements, intérêts et cumul total.</p>
+          <div class="mini-grid" aria-label="Fonctionnalités principales">
+            <div class="mini-card"><span>Calcul</span><strong>Capital final</strong></div>
+            <div class="mini-card"><span>Détail</span><strong>Tableau annuel</strong></div>
+            <div class="mini-card"><span>Graphiques</span><strong>Annuel + mensuel</strong></div>
+          </div>
+        </div>
+
+        <section class="calculator" aria-labelledby="calc-heading">
+          <div class="calculator-head">
+            <div>
+              <h2 id="calc-heading">Paramètres</h2>
+              <p class="subtle">Entre tes hypothèses puis lance le calcul.</p>
+            </div>
+            <div class="subtle" id="statusText">Prêt à calculer</div>
+          </div>
+          <form id="calculatorForm">
+            <div class="form-grid">
+              <div class="field"><label for="currency">Devise</label><select id="currency" name="currency"><option value="EUR" selected>Euro (€)</option><option value="USD">Dollar US ($)</option><option value="GBP">Livre sterling (£)</option><option value="CHF">Franc suisse (CHF)</option><option value="CAD">Dollar canadien (CA$)</option><option value="JPY">Yen (¥)</option></select></div>
+              <div class="field"><label for="startDate">Date de début</label><input id="startDate" name="startDate" type="date" /></div>
+              <div class="field"><label for="initialInvestment">Investissement initial</label><input id="initialInvestment" name="initialInvestment" type="number" min="0" step="0.01" value="50000" /></div>
+              <div class="field"><label for="annualRate">Taux annuel (%)</label><input id="annualRate" name="annualRate" type="number" min="0" step="0.01" value="3" /></div>
+              <div class="field"><label for="contributionAmount">Versement régulier</label><input id="contributionAmount" name="contributionAmount" type="number" min="0" step="0.01" value="6000" /></div>
+              <div class="field"><label for="contributionFrequency">Fréquence du versement</label><select id="contributionFrequency" name="contributionFrequency"><option value="12">Mensuel</option><option value="4">Trimestriel</option><option value="2">Semestriel</option><option value="1" selected>Annuel</option></select></div>
+              <div class="field"><label for="compoundingFrequency">Composition des intérêts</label><select id="compoundingFrequency" name="compoundingFrequency"><option value="365">Quotidienne</option><option value="12">Mensuelle</option><option value="4" selected>Trimestrielle</option><option value="2">Semestrielle</option><option value="1">Annuelle</option></select></div>
+              <div class="field"><label for="years">Durée (années)</label><input id="years" name="years" type="number" min="1" step="1" value="30" /></div>
+              <div class="field full"><label for="contributionTiming">Moment du versement</label><select id="contributionTiming" name="contributionTiming"><option value="end" selected>Fin de période</option><option value="beginning">Début de période</option></select></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Calculer</button>
+              <button class="btn btn-secondary" type="button" id="resetButton">Réinitialiser</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section class="stats" aria-label="Résultats principaux">
+        <article class="stat"><span>Valeur finale</span><strong id="finalValue">-</strong><small>Capital total estimé</small></article>
+        <article class="stat"><span>Capital initial</span><strong id="principalValue">-</strong><small>Montant placé dès le départ</small></article>
+        <article class="stat"><span>Versements cumulés</span><strong id="contributionsValue">-</strong><small>Total des apports réguliers</small></article>
+        <article class="stat"><span>Intérêts gagnés</span><strong id="interestValue">-</strong><small>Effet de la capitalisation</small></article>
+      </section>
+
+      <section class="grid-2" aria-label="Visualisations annuelles">
+        <article class="panel">
+          <div class="panel-head"><div><h2>Répartition finale</h2><p class="subtle">Part du capital initial, des apports et des intérêts.</p></div></div>
+          <div class="panel-body">
+            <div class="bar-stack" aria-hidden="true"><div class="bar-principal" id="barPrincipal"></div><div class="bar-contrib" id="barContrib"></div><div class="bar-interest" id="barInterest"></div></div>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-label"><span class="dot" style="background: var(--color-warning);"></span>Capital initial</span><strong id="legendPrincipal">-</strong></div>
+              <div class="legend-item"><span class="legend-label"><span class="dot" style="background: var(--color-primary);"></span>Versements</span><strong id="legendContrib">-</strong></div>
+              <div class="legend-item"><span class="legend-label"><span class="dot" style="background: var(--color-success);"></span>Intérêts</span><strong id="legendInterest">-</strong></div>
+            </div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h2>Courbe annuelle</h2><p class="subtle">Évolution annuelle du portefeuille.</p></div></div>
+          <div class="panel-body"><div class="line-chart" id="lineChart"></div></div>
+        </article>
+      </section>
+
+      <section class="panel monthly-full" aria-label="Visualisation mensuelle">
+        <div class="panel-head"><div><h2>Évolution mensuelle distincte</h2><p class="subtle">Trois courbes séparées pour les versements cumulés, les intérêts cumulés et la valeur totale.</p></div></div>
+        <div class="panel-body">
+          <div class="chart-meta"><span><strong id="monthlyPoints">-</strong> points mensuels</span><span>Période lissée au mois</span></div>
+          <div class="multi-legend">
+            <div class="multi-legend-item"><span class="legend-label"><span class="dot" style="background: var(--color-primary);"></span>Versements cumulés</span><strong id="monthlyContribLabel">-</strong></div>
+            <div class="multi-legend-item"><span class="legend-label"><span class="dot" style="background: var(--color-success);"></span>Intérêts cumulés</span><strong id="monthlyInterestLabel">-</strong></div>
+            <div class="multi-legend-item"><span class="legend-label"><span class="dot" style="background: var(--color-purple);"></span>Cumul total</span><strong id="monthlyTotalLabel">-</strong></div>
+          </div>
+          <div class="multi-line-chart" id="monthlyChart"></div>
+        </div>
+      </section>
+
+      <section class="table-wrap" aria-labelledby="tableHeading">
+        <div class="table-head"><div><h2 id="tableHeading">Projection annuelle</h2><p class="subtle">Le tableau affiche le solde au début et à la fin de chaque année, les versements et les intérêts gagnés.</p></div></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Année</th><th>Début</th><th>Versements</th><th>Intérêts</th><th>Fin</th><th>Cumul versé</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="footnote">Hypothèse utilisée : rendement fixe et versements constants. Le changement de devise modifie l'affichage monétaire, pas un taux de change réel.</p>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('calculatorForm');
+    const startDateInput = document.getElementById('startDate');
+    const statusText = document.getElementById('statusText');
+    const resultsBody = document.getElementById('resultsBody');
+    const lineChart = document.getElementById('lineChart');
+    const monthlyChart = document.getElementById('monthlyChart');
+    const resetButton = document.getElementById('resetButton');
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    const resultNodes = {
+      finalValue: document.getElementById('finalValue'), principalValue: document.getElementById('principalValue'), contributionsValue: document.getElementById('contributionsValue'), interestValue: document.getElementById('interestValue'),
+      legendPrincipal: document.getElementById('legendPrincipal'), legendContrib: document.getElementById('legendContrib'), legendInterest: document.getElementById('legendInterest'),
+      monthlyPoints: document.getElementById('monthlyPoints'), monthlyContribLabel: document.getElementById('monthlyContribLabel'), monthlyInterestLabel: document.getElementById('monthlyInterestLabel'), monthlyTotalLabel: document.getElementById('monthlyTotalLabel')
+    };
+    const bars = { principal: document.getElementById('barPrincipal'), contrib: document.getElementById('barContrib'), interest: document.getElementById('barInterest') };
+    const currencies = {
+      EUR: { locale: 'fr-FR', currency: 'EUR', maxFraction: 2 }, USD: { locale: 'en-US', currency: 'USD', maxFraction: 2 }, GBP: { locale: 'en-GB', currency: 'GBP', maxFraction: 2 },
+      CHF: { locale: 'fr-CH', currency: 'CHF', maxFraction: 2 }, CAD: { locale: 'en-CA', currency: 'CAD', maxFraction: 2 }, JPY: { locale: 'ja-JP', currency: 'JPY', maxFraction: 0 }
+    };
+    const defaultValues = { currency: 'EUR', initialInvestment: '50000', annualRate: '3', contributionAmount: '6000', contributionFrequency: '1', compoundingFrequency: '4', years: '30', contributionTiming: 'end' };
+    const defaultDate = new Date().toISOString().split('T')[0];
+    startDateInput.value = defaultDate;
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.innerHTML = theme === 'dark'
+        ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+        : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    themeToggle.addEventListener('click', () => { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); calculateAndRender(); });
+
+    function money(value, currencyCode) {
+      const config = currencies[currencyCode] || currencies.EUR;
+      return new Intl.NumberFormat(config.locale, { style: 'currency', currency: config.currency, maximumFractionDigits: config.maxFraction }).format(value || 0);
+    }
+    function parsePositive(value) { const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : 0; }
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+    function getMonthKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`; }
+
+    function simulateCompoundInterest({ initialInvestment, annualRate, contributionAmount, contributionFrequency, compoundingFrequency, years, contributionTiming, startDate }) {
+      const annualRateDecimal = annualRate / 100;
+      const periodRate = annualRateDecimal / compoundingFrequency;
+      const stepsPerContribution = compoundingFrequency / gcd(compoundingFrequency, contributionFrequency);
+      const stepsPerYear = compoundingFrequency;
+      const start = new Date(startDate);
+      const yearlyRows = [];
+      let balance = initialInvestment;
+      let totalContributions = 0;
+      let totalInterest = 0;
+
+      for (let year = 1; year <= years; year++) {
+        const openingBalance = balance;
+        let contributionsThisYear = 0;
+        let interestThisYear = 0;
+        for (let period = 1; period <= stepsPerYear; period++) {
+          const shouldContribute = ((year - 1) * stepsPerYear + period - 1) % stepsPerContribution === 0;
+          if (shouldContribute && contributionTiming === 'beginning') { balance += contributionAmount; contributionsThisYear += contributionAmount; totalContributions += contributionAmount; }
+          const interest = balance * periodRate;
+          balance += interest; interestThisYear += interest; totalInterest += interest;
+          if (shouldContribute && contributionTiming === 'end') { balance += contributionAmount; contributionsThisYear += contributionAmount; totalContributions += contributionAmount; }
+        }
+        const rowDate = new Date(start); rowDate.setFullYear(start.getFullYear() + year - 1);
+        yearlyRows.push({ yearIndex: year, calendarYear: rowDate.getFullYear(), openingBalance, contributionsThisYear, interestThisYear, closingBalance: balance, cumulativeContributions: totalContributions });
+      }
+
+      const totalMonths = years * 12;
+      const contributionIntervalMonths = Math.max(1, Math.round(12 / contributionFrequency));
+      const contributionMonths = new Set();
+      for (let i = 0; i < totalMonths; i += contributionIntervalMonths) { const d = new Date(start); d.setMonth(start.getMonth() + i); contributionMonths.add(getMonthKey(d)); }
+      const monthlyRate = Math.pow(1 + annualRateDecimal / compoundingFrequency, compoundingFrequency / 12) - 1;
+      const monthlyRows = [];
+      let monthlyBalance = initialInvestment;
+      let monthlyContributions = 0;
+      let monthlyInterest = 0;
+
+      for (let monthIndex = 0; monthIndex < totalMonths; monthIndex++) {
+        const monthDate = new Date(start); monthDate.setMonth(start.getMonth() + monthIndex);
+        const openingBalance = monthlyBalance;
+        const shouldContribute = contributionMonths.has(getMonthKey(monthDate));
+        let contributionThisMonth = 0;
+        if (shouldContribute && contributionTiming === 'beginning') { monthlyBalance += contributionAmount; contributionThisMonth += contributionAmount; monthlyContributions += contributionAmount; }
+        const interestThisMonth = monthlyBalance * monthlyRate;
+        monthlyBalance += interestThisMonth; monthlyInterest += interestThisMonth;
+        if (shouldContribute && contributionTiming === 'end') { monthlyBalance += contributionAmount; contributionThisMonth += contributionAmount; monthlyContributions += contributionAmount; }
+        monthlyRows.push({ index: monthIndex + 1, label: monthDate.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }), openingBalance, contributionThisMonth, interestThisMonth, cumulativeContributions: monthlyContributions, cumulativeInterest: monthlyInterest, cumulativeValue: monthlyBalance });
+      }
+
+      return { finalValue: balance, principal: initialInvestment, contributions: totalContributions, interest: totalInterest, rows: yearlyRows, monthlyRows };
+    }
+
+    function scalePoints(values, width, height, padding) {
+      const maxValue = Math.max(...values, 1);
+      const usableWidth = width - padding * 2;
+      const usableHeight = height - padding * 2;
+      return {
+        maxValue,
+        points: values.map((value, index) => ({
+          x: padding + (values.length === 1 ? 0 : (index / (values.length - 1)) * usableWidth),
+          y: height - padding - (value / maxValue) * usableHeight,
+          value
+        }))
+      };
+    }
+    function polyline(points) { return points.map(p => `${p.x},${p.y}`).join(' '); }
+    function axisLabels(maxValue, height, padding, currencyCode) {
+      return [0, 0.5, 1].map(step => { const value = maxValue * step; const y = height - padding - step * (height - padding * 2); return `<text x="0" y="${y + 4}" fill="currentColor" opacity="0.6" font-size="11">${money(value, currencyCode)}</text>`; }).join('');
+    }
+
+    function renderAnnualChart(rows, currencyCode) {
+      if (!rows.length) { lineChart.innerHTML = ''; return; }
+      const width = 560, height = 280, padding = 28;
+      const scaled = scalePoints(rows.map(r => r.closingBalance), width, height, padding);
+      const points = polyline(scaled.points);
+      const area = `${padding},${height - padding} ${points} ${scaled.points[scaled.points.length - 1].x},${height - padding}`;
+      const labelIndexes = [...new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1])];
+      const xLabels = labelIndexes.map(index => `<text x="${scaled.points[index].x}" y="${height - 4}" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">${rows[index].calendarYear}</text>`).join('');
+      lineChart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Courbe annuelle d'évolution du portefeuille"><defs><linearGradient id="annualGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--color-primary)" stop-opacity="0.35"></stop><stop offset="100%" stop-color="var(--color-primary)" stop-opacity="0.04"></stop></linearGradient></defs><line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="var(--color-divider)" /><line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}" stroke="var(--color-divider)" />${axisLabels(scaled.maxValue, height, padding, currencyCode)}<polygon points="${area}" fill="url(#annualGradient)"></polygon><polyline points="${points}" fill="none" stroke="var(--color-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>${scaled.points.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--color-primary)"><title>${rows[i].calendarYear} : ${money(rows[i].closingBalance, currencyCode)}</title></circle>`).join('')}${xLabels}</svg>`;
+    }
+
+    function renderMonthlyChart(rows, currencyCode) {
+      if (!rows.length) { monthlyChart.innerHTML = ''; return; }
+      const width = 1120, height = 320, padding = 36;
+      const contribValues = rows.map(r => r.cumulativeContributions);
+      const interestValues = rows.map(r => r.cumulativeInterest);
+      const totalValues = rows.map(r => r.cumulativeValue);
+      const maxValue = Math.max(...totalValues, ...contribValues, ...interestValues, 1);
+      const contribScaled = scalePoints(contribValues.map(v => v / maxValue), width, height, padding);
+      const interestScaled = scalePoints(interestValues.map(v => v / maxValue), width, height, padding);
+      const totalScaled = scalePoints(totalValues.map(v => v / maxValue), width, height, padding);
+      const yLabels = axisLabels(maxValue, height, padding, currencyCode);
+      const labelIndexes = [...new Set([0, Math.floor((rows.length - 1) / 3), Math.floor((rows.length - 1) * 2 / 3), rows.length - 1])];
+      const xLabels = labelIndexes.map(index => `<text x="${totalScaled.points[index].x}" y="${height - 6}" text-anchor="middle" fill="currentColor" opacity="0.6" font-size="11">${rows[index].label}</text>`).join('');
+      monthlyChart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Évolution mensuelle des versements, intérêts et cumul total"><line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="var(--color-divider)" /><line x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}" stroke="var(--color-divider)" />${yLabels}<polyline points="${polyline(contribScaled.points)}" fill="none" stroke="var(--color-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="${polyline(interestScaled.points)}" fill="none" stroke="var(--color-success)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline><polyline points="${polyline(totalScaled.points)}" fill="none" stroke="var(--color-purple)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></polyline>${xLabels}<circle cx="${contribScaled.points.at(-1).x}" cy="${contribScaled.points.at(-1).y}" r="4" fill="var(--color-primary)"></circle><circle cx="${interestScaled.points.at(-1).x}" cy="${interestScaled.points.at(-1).y}" r="4" fill="var(--color-success)"></circle><circle cx="${totalScaled.points.at(-1).x}" cy="${totalScaled.points.at(-1).y}" r="4" fill="var(--color-purple)"></circle></svg>`;
+    }
+
+    function renderResults(result, currencyCode) {
+      resultNodes.finalValue.textContent = money(result.finalValue, currencyCode);
+      resultNodes.principalValue.textContent = money(result.principal, currencyCode);
+      resultNodes.contributionsValue.textContent = money(result.contributions, currencyCode);
+      resultNodes.interestValue.textContent = money(result.interest, currencyCode);
+      resultNodes.legendPrincipal.textContent = money(result.principal, currencyCode);
+      resultNodes.legendContrib.textContent = money(result.contributions, currencyCode);
+      resultNodes.legendInterest.textContent = money(result.interest, currencyCode);
+      resultNodes.monthlyPoints.textContent = result.monthlyRows.length;
+      resultNodes.monthlyContribLabel.textContent = money(result.monthlyRows.at(-1)?.cumulativeContributions || 0, currencyCode);
+      resultNodes.monthlyInterestLabel.textContent = money(result.monthlyRows.at(-1)?.cumulativeInterest || 0, currencyCode);
+      resultNodes.monthlyTotalLabel.textContent = money(result.monthlyRows.at(-1)?.cumulativeValue || 0, currencyCode);
+      const total = result.finalValue || 1;
+      bars.principal.style.width = `${(result.principal / total) * 100}%`;
+      bars.contrib.style.width = `${(result.contributions / total) * 100}%`;
+      bars.interest.style.width = `${(result.interest / total) * 100}%`;
+      resultsBody.innerHTML = result.rows.map(row => `<tr><td>${row.calendarYear}</td><td>${money(row.openingBalance, currencyCode)}</td><td>${money(row.contributionsThisYear, currencyCode)}</td><td>${money(row.interestThisYear, currencyCode)}</td><td>${money(row.closingBalance, currencyCode)}</td><td>${money(result.principal + row.cumulativeContributions, currencyCode)}</td></tr>`).join('');
+      renderAnnualChart(result.rows, currencyCode);
+      renderMonthlyChart(result.monthlyRows, currencyCode);
+    }
+
+    function getPayload() {
+      const data = new FormData(form);
+      return {
+        currency: data.get('currency'), startDate: data.get('startDate') || defaultDate, initialInvestment: parsePositive(data.get('initialInvestment')), annualRate: parsePositive(data.get('annualRate')),
+        contributionAmount: parsePositive(data.get('contributionAmount')), contributionFrequency: Number(data.get('contributionFrequency')), compoundingFrequency: Number(data.get('compoundingFrequency')),
+        years: Math.max(1, Number(data.get('years')) || 1), contributionTiming: data.get('contributionTiming')
+      };
+    }
+    function calculateAndRender() {
+      const payload = getPayload();
+      const result = simulateCompoundInterest(payload);
+      renderResults(result, payload.currency);
+      statusText.textContent = `Calcul mis à jour · ${payload.years} an${payload.years > 1 ? 's' : ''} · ${payload.currency}`;
+    }
+
+    form.addEventListener('submit', event => { event.preventDefault(); calculateAndRender(); });
+    form.addEventListener('change', () => calculateAndRender());
+    resetButton.addEventListener('click', () => {
+      form.reset();
+      Object.entries(defaultValues).forEach(([key, value]) => document.getElementById(key).value = value);
+      startDateInput.value = defaultDate;
+      calculateAndRender();
+    });
+    calculateAndRender();
+  </script>
+</body>
+</html>
